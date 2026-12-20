@@ -913,6 +913,7 @@ $('pbody').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)re
 function field(t){const f=t.dataset.f,s=S.stops[sel],i=+t.dataset.i;if(f==='syauto'){if(SY){SY.auto=t.checked;sySave()}return}
  if(/^p/.test(f)&&s&&s.pl[i]&&s.pl[i].nw){delete s.pl[i].nw;drawMap()}
  switch(f){
+ case'jinfo':S.jn=t.value||undefined;saveSoon();break;
  case'impt':if(S.imp[i]){S.imp[i].t=t.value;saveSoon()}break;
  case'bkph':bkpPh=t.value;LS.set('jp4-bkpph',bkpPh);break;
  case'pbf':{const q=s.pl[i];if(q){q.bf=t.value||undefined;saveSoon()}break}
@@ -1099,6 +1100,7 @@ const dfull=n=>dstr(n)+new Date(n*864e5).getUTCFullYear();
 function bkAll(){const r=[];S.fb.forEach((b,i)=>r.push({g:'fb',si:-1,i,t:b.t,s:b.s,n:b.n,grp:'✈️ Flüge und Allgemein'}));S.stops.forEach((s,si)=>{s.bk.forEach((b,j)=>r.push({g:'sb',si,i:j,t:b.t,s:b.s,n:b.n,grp:s.n}));s.pl.forEach((x,k)=>{if(x.bk>=1)r.push({g:'pl',si,i:k,t:PI(x.ty)+' '+x.n,s:x.bk,n:x.bn||'',grp:s.n})})});return r}
 function bkRow(b){return'<div class="bkr"><button class="bks" data-a="bk-cyc" data-g="'+b.g+'" data-si="'+b.si+'" data-i="'+b.i+'" title="Status wechseln: offen, reserviert, gebucht">'+BS[b.s][0]+'</button><div style="flex:1;min-width:0"><div class="bkt'+(b.s===3?' dn2':'')+'">'+esc(b.t)+' <span class="mut sm">'+BS[b.s][1]+(b.grp&&b.g!=='fb'?' · '+esc(b.grp):'')+'</span></div><input type="text" data-f="bkn" data-g="'+b.g+'" data-si="'+b.si+'" data-i="'+b.i+'" placeholder="Bestätigungsnr., Preis, Hinweis …" value="'+esc(b.n||'')+'"></div><button class="x" data-a="bk-del" data-g="'+b.g+'" data-si="'+b.si+'" data-i="'+b.i+'" title="Entfernen">×</button></div>'}
 function nextDayRef(){const v=S.stops,a=pD(S.start),e=a+days()-1,td=todayN();if(td>=a&&td<=e){for(let i=0;i<v.length;i++){const vv=visit(i);if(td>=vv[0]&&td<=vv[1])return{si:i,day:td-vv[0],l:'Heute'}}}if(td>e){const si=v.length-1;return{si,day:nd(v[si])-1,l:'Letzter Tag'}}return{si:0,day:0,l:'Vorschau: erster Tag'}}
+function jnCard(){return'<div class="card"><h3 style="margin-top:0">📌 Wichtig in Japan</h3><textarea class="inote auto-ta" rows="3" data-f="jinfo" placeholder="Infos für unterwegs, z. B. Notfallnummern, Regeln, Tipps …" style="width:100%">'+esc(S.jn||'')+'</textarea></div>'}
 function vHome(){const v=S.stops;if(!v.length)return'<h2>Start</h2><p class="mut">Noch keine Ziele. Im Reiter Reise eins hinzufügen.</p>';
  const a=pD(S.start),d=days(),e=a+d-1,td=todayN();let big,sub;
  if(td<a){big='Noch '+(a-td)+(a-td===1?' Tag':' Tage');sub='bis zur Abreise am '+dfull(a)}else if(td<=e){big='Tag '+(td-a+1)+' von '+d;sub=esc(v[nextDayRef().si].n)}else{big='Reise geschafft';sub='Schön war\'s! Fotos und Notizen bleiben hier.'}
@@ -1112,7 +1114,7 @@ function vHome(){const v=S.stops;if(!v.length)return'<h2>Start</h2><p class="mut
   if(c.its.length)h+='<div class="sm" style="margin-top:8px"><b>'+(st.km<10?st.km.toFixed(1):Math.round(st.km))+' km · '+ft(st.h)+'</b> <span class="mut">Wege insgesamt ('+(st.walk?'zu Fuß':S.mode==='car'?'Auto':'ÖPNV, grob')+')</span></div>'}
  else h+='<p class="mut" style="margin:6px 0">Für diesen Tag ist noch nichts eingeplant. Orte unter „Reise > Orte“ suchen und im Plan auf den Tag ziehen.</p>';
  h+='<div class="row" style="margin-top:10px"><button class="btn pri sm2" data-a="home-plan" data-si="'+r.si+'" data-day="'+r.day+'">📅 Tag planen</button>'+(c.its.length?'<button class="btn sm2" data-a="cal-map" data-si="'+r.si+'" data-day="'+r.day+'">🗺️ Karte</button><a class="btn sm2" target="_blank" rel="noopener" href="'+gmChain(c)+'">Google Maps</a>':'')+'</div></div></div>';
- h+=tdCard()+tpCard()+bookCard()+impCard()+bwCard()+bkpCard();
+ h+=jnCard()+tdCard()+tpCard()+bookCard()+impCard()+bwCard()+bkpCard();
  h+='<div class="card"><div class="row" style="justify-content:space-between"><b>📋 Buchungen</b><span class="sm mut">'+done+' von '+all.length+' erledigt</span></div><div class="bar" style="margin:8px 0"><i style="width:'+pct+'%;background:var(--ok)"></i></div>';
  if(!open.length)h+='<p class="sm" style="margin:6px 0">Alles gebucht, super!</p>';
  else h+=(bkMore?all:open.slice(0,5)).map(bkRow).join('');
